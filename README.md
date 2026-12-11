@@ -86,14 +86,11 @@ python evaluation/speedup.py results/
 
 ## Acknowledgements
 
-The prompts and stop strings follow [LoopSpec](https://github.com/kaist-flexml-lab/loopspec). The models are the recurrent
-retrofits of Llama 3.2, TinyLlama and OLMo-2 by McLeish et al. and [Huginn 3.5B](https://huggingface.co/tomg-group-umd/huginn-0125).
-Block verification follows Sun et al. (2024).
-
-## Built on Floodgates
-
 This code is built on the inference engine of [Floodgates](https://github.com/MisakiTaro0414/floodgates) (Suleymanzade et al.,
-2026; Apache License 2.0), including its DAS-Wave implementation and released drafters.
+2026; Apache License 2.0), including its DAS-Wave implementation and released drafters. The prompts and stop strings follow
+[LoopSpec](https://github.com/kaist-flexml-lab/loopspec). The models are the recurrent retrofits of Llama 3.2, TinyLlama and
+OLMo-2 by McLeish et al. and [Huginn 3.5B](https://huggingface.co/tomg-group-umd/huginn-0125). Block verification follows
+Sun et al. (2024).
 
 ## License
 
