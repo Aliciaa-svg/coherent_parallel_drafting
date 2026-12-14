@@ -21,8 +21,11 @@ Set `MODELS_DIR` and `DRAFTERS_DIR` to the same directories when running the exp
 
 ## Prompts
 
-`traces/<model>/<task>.jsonl.gz` holds the tokenized prompts of every benchmark, built with lm-evaluation-harness under
-the evaluation protocol of [LoopSpec](https://github.com/kaist-flexml-lab/loopspec):
+`traces/<model>/<task>.jsonl.gz` holds the tokenized prompts of every benchmark. They are built as in
+[Floodgates](https://github.com/MisakiTaro0414/floodgates): recorded from the evaluation harness of
+[LoopSpec](https://github.com/kaist-flexml-lab/loopspec) (lm-evaluation-harness), with the prompts of Recurrent Llama 3.2
+re-tokenized for Huginn 3.5B. The prompts that Floodgates also provides are token-identical to its traces; the traces here
+cover the full benchmarks and add Recurrent OLMo-2 and Recurrent TinyLlama on BBH:
 
 | Task | Problems | Prompt | Max. new tokens |
 |:---|:---:|:---|:---:|
@@ -32,9 +35,6 @@ the evaluation protocol of [LoopSpec](https://github.com/kaist-flexml-lab/loopsp
 | `mbpp` | 378 | 0-shot | 1,024 |
 | `bbh` | 6,511 | 3-shot, chain of thought | 1,024 |
 
-Recurrent OLMo-2 is evaluated on GSM8K, HumanEval+ and MBPP+. Recurrent TinyLlama has a 2,048-token context: on MATH-500 and
-BBH its prompts are left-truncated to their last 1,023 tokens and it generates at most 1,024 tokens. The stop strings of
-every task are set inside the benchmark.
 
 ## Running
 
@@ -87,7 +87,8 @@ python evaluation/speedup.py results/
 ## Acknowledgements
 
 This code is built on the inference engine of [Floodgates](https://github.com/MisakiTaro0414/floodgates) (Suleymanzade et al.,
-2026; Apache License 2.0), including its DAS-Wave implementation and released drafters. The prompts and stop strings follow
+2026; Apache License 2.0), including its DAS-Wave implementation, its released drafters, the construction of its prompt
+traces and its speedup accounting up to the stop string. The prompts and stop strings follow
 [LoopSpec](https://github.com/kaist-flexml-lab/loopspec). The models are the recurrent retrofits of Llama 3.2, TinyLlama and
 OLMo-2 by McLeish et al. and [Huginn 3.5B](https://huggingface.co/tomg-group-umd/huginn-0125). Block verification follows
 Sun et al. (2024).

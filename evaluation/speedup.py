@@ -1,3 +1,4 @@
+# Modified from Floodgates (https://github.com/MisakiTaro0414/floodgates), licensed under the Apache License 2.0.
 import argparse
 import glob
 import json
