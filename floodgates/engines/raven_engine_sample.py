@@ -55,7 +55,7 @@ def verify_bv(p, d, q=None, u=None):
     if q is None:
         q = torch.zeros_like(p[:n]).scatter_(1, d[:, None], 1.0)
     qd = q.gather(1, d[:, None])[:, 0]
-    lr = torch.log(pd.clamp(min=1e-30)) - torch.log(qd.clamp(min=1e-30))
+    lr = torch.log(pd) - torch.log(qd.clamp(min=1e-30))
     c = torch.cat([torch.zeros(1, device=p.device, dtype=lr.dtype), lr.cumsum(0)])
     w = torch.exp(c - c.cummax(0).values)
     resid = (w[:n, None] * p[:n] - q).clamp(min=0)
@@ -65,7 +65,7 @@ def verify_bv(p, d, q=None, u=None):
     if u is None:
         u = torch.rand(n, device=p.device, dtype=torch.float32)
     idx = torch.arange(1, n + 1, device=p.device)
-    acc = torch.where(u <= h, idx, torch.zeros_like(idx)).max()
+    acc = torch.where(u < h, idx, torch.zeros_like(idx)).max()
     resid = torch.where(S[:, None] > 0, resid, p[:n])
     dist = torch.cat([resid, p[n:n + 1]]).index_select(0, acc[None])[0]
     dist = dist / dist.sum().clamp(min=1e-30)
