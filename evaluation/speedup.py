@@ -4,6 +4,7 @@ import glob
 import json
 import math
 import os
+import re
 
 from transformers import PreTrainedTokenizerFast
 
@@ -55,19 +56,33 @@ def main():
     files = []
     for p in args.results:
         files += sorted(glob.glob(os.path.join(p, "*.json"))) if os.path.isdir(p) else [p]
-    runs = [(f,) + load(f) for f in files if not f.endswith("_outputs.jsonl")]
-    key = lambda r: (r["model"], r["task"], r["temp"], r["top_p"], r["seed"], r.get("shard"))
+    groups = {}
+    for f in files:
+        if f.endswith("_outputs.jsonl"):
+            continue
+        r, recs = load(f)
+        g = groups.setdefault(re.sub(r"_sh\d+of\d+", "", r["label"]), {"r": r, "recs": {}, "shards": set()})
+        g["recs"].update(recs)
+        g["shards"].add(r.get("shard"))
+    runs = []
+    for lab, g in sorted(groups.items()):
+        n = int(g["r"]["shard"].split("/")[1]) if g["r"].get("shard") else 1
+        if len(g["shards"]) != n:
+            print(f"skipped {lab}: {len(g['shards'])} of {n} shards")
+            continue
+        runs.append((lab, g["r"], g["recs"]))
+    key = lambda r: (r["model"], r["task"], r["temp"], r["top_p"], r["seed"])
     plain = {}
-    for f, r, recs in runs:
+    for lab, r, recs in runs:
         if r["bench_mode"] in ("plain", "both"):
             plain.setdefault(key(r), {}).update({i: x for i, x in recs.items() if "plain" in x})
     table = {}
-    for f, r, recs in runs:
+    for lab, r, recs in runs:
         if r["bench_mode"] == "plain":
             continue
-        P = plain.get(key(r)) or plain.get(key(r)[:-1] + (None,))
+        P = plain.get(key(r))
         if not P:
-            print(f"skipped {f}: no autoregressive run with the same model, task, sampling, seed and shard")
+            print(f"skipped {lab}: no autoregressive run with the same model, task, sampling and seed")
             continue
         tok, eos = tokenizer(r["model_dir"])
         ids = sorted(set(recs) & set(P))

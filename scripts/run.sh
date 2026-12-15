@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified from Floodgates (https://github.com/MisakiTaro0414/floodgates), licensed under the Apache License 2.0.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 MODEL="${MODEL:?set MODEL to rl32, tl32, olmo32 or huginn}"
